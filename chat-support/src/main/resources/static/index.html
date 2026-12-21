@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Trung tâm hỗ trợ khách hàng</title><link rel="stylesheet" href="style.css">
+</head>
+<body class="customer-page">
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Trang chủ"><span class="brand-mark">S</span><span>Support<span class="brand-light">Desk</span></span></a>
+    <div class="topbar-right"><span class="secure-label"><span class="secure-dot"></span> Kênh hỗ trợ trực tuyến</span><a class="staff-link" href="/agent.html">Khu vực nhân viên <span aria-hidden="true">↗</span></a></div>
+  </header>
+  <main class="customer-layout">
+    <section class="welcome-panel">
+      <div class="eyebrow"><span class="eyebrow-line"></span> SUPPORT CENTER</div>
+      <h1>Chúng tôi luôn<br><span>sẵn sàng hỗ trợ.</span></h1>
+      <p class="welcome-copy">Gửi câu hỏi của bạn cho đội ngũ chăm sóc khách hàng. Chúng tôi sẽ phản hồi ngay khi có thể.</p>
+      <div class="trust-row"><span class="trust-icon">✓</span><span>Trao đổi trực tiếp, nhanh chóng và thuận tiện</span></div>
+      <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-card"><div class="art-card-top"><i></i><i></i><i></i></div><div class="art-line line-wide"></div><div class="art-line line-short"></div><div class="art-bubble"></div><div class="art-line line-mid"></div></div><div class="art-spark spark-one">✦</div><div class="art-spark spark-two">✧</div></div>
+    </section>
+    <section class="chat-card" aria-label="Khung trò chuyện">
+      <div class="chat-card-header">
+        <div class="agent-avatar">S</div><div class="header-copy"><strong>Đội ngũ hỗ trợ</strong><span><i class="presence-dot"></i> <span id="status">Đang kết nối...</span></span></div>
+        <span class="header-more" title="Hỗ trợ trực tuyến">•••</span>
+      </div>
+      <div class="identity-row"><label for="name">Tên hiển thị</label><input id="name" value="Khách" maxlength="40" autocomplete="name" placeholder="Nhập tên của bạn"></div>
+      <div class="conversation-intro"><span class="intro-icon">✦</span><div><strong>Xin chào! Rất vui được hỗ trợ bạn.</strong><p>Hãy để lại lời nhắn bên dưới, nhân viên của chúng tôi sẽ tiếp nhận.</p></div></div>
+      <div id="log" class="conversation-log" aria-live="polite"><div class="date-divider"><span>BẮT ĐẦU CUỘC TRÒ CHUYỆN</span></div></div>
+      <form id="form" class="composer"><input id="text" maxlength="500" placeholder="Nhập nội dung tin nhắn..." autocomplete="off" aria-label="Nội dung tin nhắn"><button type="submit" aria-label="Gửi tin nhắn"><span>Gửi</span><b>➤</b></button></form>
+      <div class="chat-footnote"><span>↵</span> Nhấn Enter để gửi <span class="footnote-right">Được hỗ trợ bởi SupportDesk</span></div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>© 2026 SupportDesk. All rights reserved.</span><span>Chúng tôi trân trọng mọi phản hồi của bạn.</span></footer>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script>
+  <script src="chat.js"></script>
+  <script>
+    const id = sessionStorage.room || (sessionStorage.room = 'kh-' + Math.random().toString(36).slice(2, 8));
+    const me = () => $('name').value.trim() || 'Khách';
+    bindForm(me);
+    connect(() => { roomSub = null; openRoom(id, me); });
+  </script>
+</body></html>

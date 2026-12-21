@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f7fb">
+<title>Bàn làm việc hỗ trợ | SupportDesk</title><link rel="stylesheet" href="style.css"></head>
+<body class="agent-page">
+  <header class="topbar agent-topbar"><a class="brand" href="/"><span class="brand-mark">S</span><span>Support<span class="brand-light">Desk</span></span></a><div class="agent-top-right"><span class="workspace-label">WORKSPACE / CUSTOMER CARE</span><a class="staff-link" href="/">← Trang khách hàng</a><span class="agent-profile"><span class="profile-avatar">NV</span><span>Nhân viên hỗ trợ</span></span></div></header>
+  <main class="dashboard">
+    <div class="dashboard-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> CUSTOMER SERVICE</div><h1>Bàn làm việc hỗ trợ</h1><p>Quản lý và phản hồi các cuộc trò chuyện của khách hàng.</p></div><div class="connection-pill"><i class="presence-dot"></i><span id="status">Đang kết nối...</span></div></div>
+    <section class="workspace">
+      <aside class="inbox-panel"><div class="inbox-heading"><div><h2>Hộp thư đến</h2><p>Các cuộc trò chuyện</p></div><span class="inbox-count" id="room-count">0</span></div>
+        <div class="search-wrap"><span>⌕</span><input id="room-search" placeholder="Tìm mã khách hàng..." aria-label="Tìm cuộc trò chuyện"></div>
+        <div class="inbox-filter"><span>TẤT CẢ HỘI THOẠI</span><span id="room-total">0</span></div>
+        <div id="rooms" class="room-list"><div class="inbox-empty"><span>▤</span><strong>Chưa có hội thoại</strong><small>Tin nhắn mới sẽ xuất hiện tại đây.</small></div></div>
+        <div class="inbox-foot"><span class="presence-dot"></span> Hệ thống đang hoạt động</div>
+      </aside>
+      <section class="conversation-panel"><div class="conversation-heading"><div class="conversation-user-icon">?</div><div class="conversation-user-copy"><strong id="active-room-title">Chưa chọn hội thoại</strong><span id="active-room-subtitle">Chọn một khách hàng trong hộp thư đến</span></div><span class="conversation-tag">LIVE CHAT</span></div>
+        <div id="log" class="conversation-log agent-log" aria-live="polite"><div class="empty-conversation"><div class="empty-illustration">✉</div><strong>Sẵn sàng hỗ trợ khách hàng?</strong><p>Chọn một cuộc trò chuyện ở danh sách bên trái để xem nội dung và gửi phản hồi.</p></div></div>
+        <form id="form" class="composer agent-composer"><input id="text" maxlength="500" placeholder="Chọn hội thoại để bắt đầu trả lời..." autocomplete="off" aria-label="Nội dung phản hồi" disabled><button type="submit" disabled aria-label="Gửi phản hồi"><span>Gửi</span><b>➤</b></button></form>
+        <div class="chat-footnote"><span>↵</span> Nhấn Enter để gửi <span class="footnote-right">Tối đa 500 ký tự mỗi tin nhắn</span></div>
+      </section>
+    </section>
+    <footer class="dashboard-footer">SupportDesk <span>•</span> Customer Support Workspace <span class="footnote-right">Phiên làm việc nội bộ</span></footer>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.6.1/dist/sockjs.min.js"></script><script src="https://cdn.jsdelivr.net/npm/@stomp/stompjs@7.0.0/bundles/stomp.umd.min.js"></script><script src="chat.js"></script>
+  <script>
+    const me = () => 'Nhân viên';
+    const search = $('room-search');
+    async function loadRooms() {
+      try {
+        const ids = await (await fetch('/api/rooms')).json();
+        const query = search.value.trim().toLowerCase();
+        const filtered = ids.filter(id => id.toLowerCase().includes(query)).sort();
+        $('room-count').textContent = ids.length; $('room-total').textContent = ids.length;
+        $('rooms').replaceChildren();
+        if (!filtered.length) {
+          const empty = document.createElement('div'); empty.className = 'inbox-empty';
+          empty.innerHTML = '<span>⌕</span><strong>' + (query ? 'Không tìm thấy kết quả' : 'Chưa có hội thoại') + '</strong><small>' + (query ? 'Thử tìm bằng mã khách khác.' : 'Tin nhắn mới sẽ xuất hiện tại đây.') + '</small>';
+          $('rooms').append(empty); return;
+        }
+        filtered.forEach(id => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'room-item' + (id === roomId ? ' on' : '');
+          const avatar = document.createElement('span'); avatar.className = 'room-avatar'; avatar.textContent = 'KH';
+          const copy = document.createElement('span'); copy.className = 'room-copy';
+          const title = document.createElement('strong'); title.textContent = id;
+          const preview = document.createElement('small'); preview.textContent = 'Mở cuộc trò chuyện';
+          copy.append(title, preview);
+          const arrow = document.createElement('span'); arrow.className = 'room-arrow'; arrow.textContent = '›';
+          b.append(avatar, copy, arrow); b.onclick = () => { openRoom(id, me); loadRooms(); };
+          $('rooms').append(b);
+        });
+      } catch (e) { $('rooms').textContent = 'Không thể tải danh sách hội thoại.'; }
+    }
+    search.addEventListener('input', loadRooms);
+    bindForm(me);
+    connect(() => { stomp.subscribe('/topic/rooms', loadRooms); loadRooms(); if (roomId) openRoom(roomId, me); });
+  </script>
+</body></html>
